@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iWM Daily Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#2563EB;--brand-lt:#3B82F6;--brand-bg:#EFF6FF;--brand-border:#BFDBFE;
+  --teal:#0D9488;--teal-bg:#F0FDFA;--teal-border:#99F6E4;
+  --bg:#F8FAFC;--surface:#FFFFFF;--surface2:#F1F5F9;--surface3:#E2E8F0;
+  --border:#E2E8F0;--border2:#CBD5E1;
+  --text:#0F172A;--text-dim:#475569;--text-dimmer:#94A3B8;
+  --error:#EF4444;--warn:#F59E0B;--success:#10B981;
+  --font:'Plus Jakarta Sans',sans-serif;--r:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;font-size:14px;}
+
+/* header */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;box-shadow:var(--shadow);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-img{height:30px;object-fit:contain;}
+.logo-fallback{width:32px;height:32px;background:var(--brand);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;}
+.logo-sep{width:1px;height:24px;background:var(--border2);}
+.logo-text{font-size:15px;font-weight:700;color:var(--text);}
+.logo-sub{font-size:10px;color:var(--text-dimmer);letter-spacing:.06em;text-transform:uppercase;margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.date-pill{font-size:12px;font-weight:600;color:var(--brand);
+  background:var(--brand-bg);border:1px solid var(--brand-border);
+  border-radius:20px;padding:5px 14px;}
+.shift-dot{width:8px;height:8px;border-radius:50%;background:var(--success);
+  box-shadow:0 0 0 3px rgba(16,185,129,.2);}
+
+/* nav */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;}
+.nav-tab{padding:13px 20px;font-size:13px;font-weight:600;color:var(--text-dim);
+  background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.nav-tab.active{color:var(--brand);border-bottom-color:var(--brand);}
+.nav-tab:hover:not(.active){color:var(--text);}
+
+/* main */
+.main{padding:24px 28px;max-width:980px;margin:0 auto;}
+.panel{display:none;}.panel.active{display:block;}
+
+/* person strip */
+.person-strip{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  box-shadow:var(--shadow);}
+.ps-lbl{font-size:11px;font-weight:600;color:var(--text-dim);white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;}
+.person-strip input{flex:1;min-width:140px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:6px;color:var(--text);
+  font-family:var(--font);font-size:13px;padding:7px 12px;}
+.person-strip input:focus{outline:none;border-color:var(--brand);background:#fff;}
+
+/* shift bar */
+.shift-bar{background:var(--brand-bg);border:1px solid var(--brand-border);border-radius:var(--r);
+  padding:12px 18px;margin-bottom:18px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.sb-item{display:flex;flex-direction:column;gap:2px;}
+.sb-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:var(--brand);font-weight:600;}
+.sb-val{font-size:14px;font-weight:700;color:var(--text);}
+.sb-sep{width:1px;height:28px;background:var(--brand-border);}
+
+/* phase toggle */
+.phase-row{display:flex;background:var(--surface2);border-radius:var(--r);
+  padding:4px;margin-bottom:20px;gap:4px;}
+.phase-btn{flex:1;padding:9px 16px;font-size:12px;font-weight:600;
+  border:none;background:none;color:var(--text-dim);cursor:pointer;border-radius:7px;transition:all .2s;}
+.phase-btn.active{background:var(--surface);color:var(--brand);box-shadow:var(--shadow);}
+.phase-btn:hover:not(.active){background:var(--surface3);color:var(--text);}
+
+/* common date bar */
+.common-bar{display:flex;gap:32px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 20px;margin-bottom:16px;box-shadow:var(--shadow);}
+.cb-item{display:flex;flex-direction:column;gap:3px;}
+.cb-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dimmer);font-weight:600;}
+.cb-val{font-size:15px;font-weight:700;color:var(--text);}
+.cb-auto{font-size:9px;background:var(--teal-bg);color:var(--teal);
+  border:1px solid var(--teal-border);border-radius:10px;padding:1px 7px;margin-left:6px;font-weight:600;}
+
+/* section label */
+.slbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text-dimmer);margin:18px 0 10px;}
+
+/* task card */
+.task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px 16px 14px;margin-bottom:10px;position:relative;
+  transition:all .2s;box-shadow:var(--shadow);}
+.task-card:hover{border-color:var(--brand-border);box-shadow:var(--shadow-md);}
+.task-card.extra{border-color:rgba(245,158,11,.3);background:#FFFBEB;}
+.task-num{position:absolute;top:16px;left:16px;font-size:11px;font-weight:700;color:var(--text-dimmer);}
+.task-body{padding-left:28px;}
+.extra-badge{display:inline-block;font-size:9px;font-weight:600;
+  background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;border-radius:10px;
+  padding:2px 8px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;}
+.xbtn{position:absolute;top:12px;right:12px;background:none;
+  border:1px solid var(--border);border-radius:5px;
+  color:var(--text-dimmer);font-size:12px;padding:2px 8px;cursor:pointer;transition:all .15s;line-height:1;}
+.xbtn:hover{border-color:var(--error);color:var(--error);background:#FEF2F2;}
+
+/* grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dimmer);}
+.req{color:var(--error);margin-left:2px;}
+.fg input,.fg select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-family:var(--font);font-size:13px;padding:8px 12px;
+  transition:all .15s;width:100%;}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+.fg select{cursor:pointer;}
+.fg input::placeholder{color:var(--text-dimmer);}
+.locked{opacity:.35;cursor:not-allowed;pointer-events:none;}
+
+/* add task */
+.add-btn{width:100%;background:none;border:2px dashed var(--border2);
+  border-radius:var(--r);color:var(--brand);font-family:var(--font);font-size:13px;font-weight:600;
+  padding:12px;cursor:pointer;transition:all .2s;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:center;gap:8px;}
+.add-btn:hover{background:var(--brand-bg);border-color:var(--brand);}
+.add-btn.warn-add{color:var(--warn);border-color:rgba(245,158,11,.35);}
+.add-btn.warn-add:hover{background:#FFFBEB;border-color:var(--warn);}
+
+/* submit bar */
+.sub-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:16px 0 0;border-top:1px solid var(--border);margin-top:4px;}
+.btn-primary{background:var(--brand);color:#fff;border:none;border-radius:8px;
+  padding:10px 24px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-primary:hover{background:var(--brand-lt);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.btn-sec{background:var(--surface);border:1px solid var(--border2);border-radius:8px;
+  padding:9px 18px;font-family:var(--font);font-size:12px;font-weight:500;color:var(--text-dim);cursor:pointer;transition:all .2s;}
+.btn-sec:hover{border-color:var(--brand);color:var(--brand);}
+.sub-hint{font-size:11px;color:var(--text-dimmer);flex:1;text-align:right;}
+
+/* preview */
+.preview-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px;font-family:'Courier New',monospace;font-size:11px;line-height:1.8;
+  color:var(--text-dim);white-space:pre-wrap;word-break:break-word;
+  max-height:180px;overflow-y:auto;margin-top:6px;}
+
+/* PIN gate */
+.pin-gate-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:40px;max-width:360px;margin:60px auto;text-align:center;box-shadow:var(--shadow-md);}
+.pin-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.pin-sub{font-size:12px;color:var(--text-dim);margin-bottom:28px;}
+.pin-inputs{display:flex;justify-content:center;gap:12px;margin-bottom:22px;}
+.pin-inputs input{width:50px;height:54px;text-align:center;font-size:24px;font-weight:700;
+  background:var(--surface2);border:2px solid var(--border);border-radius:8px;
+  color:var(--brand);font-family:var(--font);}
+.pin-inputs input:focus{outline:none;border-color:var(--brand);background:#fff;}
+.pin-err{font-size:11px;color:var(--error);min-height:16px;margin-top:-12px;margin-bottom:14px;}
+
+/* settings */
+.set-sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;margin-bottom:14px;box-shadow:var(--shadow);}
+.set-title{font-size:14px;font-weight:700;color:var(--text);
+  margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid var(--border);}
+.set-row{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.set-row label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dimmer);}
+.set-row input{background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-family:var(--font);font-size:13px;padding:8px 12px;}
+.set-row input:focus{outline:none;border-color:var(--brand);}
+.saved-b{display:inline-block;background:var(--teal-bg);border:1px solid var(--teal-border);
+  border-radius:10px;color:var(--teal);font-size:9px;font-weight:600;
+  padding:2px 8px;margin-left:10px;opacity:0;transition:opacity .3s;letter-spacing:.04em;text-transform:uppercase;}
+.saved-b.show{opacity:1;}
+
+/* activity editor */
+.act-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+.act-row{display:flex;gap:8px;align-items:center;}
+.act-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-family:var(--font);font-size:13px;padding:7px 11px;}
+.act-row input:focus{outline:none;border-color:var(--brand);}
+.act-del{background:none;border:1px solid var(--border);border-radius:5px;
+  color:var(--text-dimmer);font-size:12px;padding:4px 8px;cursor:pointer;transition:all .15s;line-height:1;}
+.act-del:hover{border-color:var(--error);color:var(--error);background:#FEF2F2;}
+.act-add{background:none;border:2px dashed var(--border2);border-radius:6px;
+  color:var(--brand);font-size:12px;font-weight:600;padding:9px;
+  cursor:pointer;transition:all .2s;width:100%;}
+.act-add:hover{background:var(--brand-bg);border-color:var(--brand);}
+.warn-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--r);
+  padding:12px 16px;margin-bottom:14px;}
+.warn-box p{font-size:11px;color:#92400E;line-height:1.8;}
+.script-block{background:#0F172A;color:#94A3B8;border:1px solid var(--border);border-radius:var(--r);
+  padding:14px;font-family:'Courier New',monospace;font-size:10px;
+  white-space:pre;overflow-x:auto;line-height:1.7;margin-top:8px;max-height:280px;overflow-y:auto;}
+
+/* toast */
+.tw{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:9999;pointer-events:none;}
+.toast{background:var(--surface);border-radius:8px;padding:11px 16px;
+  font-size:12px;font-weight:500;color:var(--text);max-width:300px;
+  border-left:3px solid var(--success);box-shadow:var(--shadow-md);
+  animation:tIn .25s ease;pointer-events:all;line-height:1.5;}
+.toast.err{border-left-color:var(--error);}
+.toast.wrn{border-left-color:var(--warn);}
+@keyframes tIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+
+/* modal */
+.mwrap{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);
+  z-index:500;align-items:center;justify-content:center;padding:20px;}
+.mwrap.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:28px;max-width:440px;width:100%;box-shadow:var(--shadow-md);animation:mIn .2s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.modal-body{font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:22px;}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+@media(max-width:600px){
+  .main{padding:14px;}.hdr{padding:0 14px;}.nav{padding:0 14px;}
+  .g2,.g3{grid-template-columns:1fr;}.common-bar{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr">
+  <div class="logo">
+    <img class="logo-img" src="https://iwmtechnology.in/assets/img/IWM_Logo.png"
+      onerror="this.style.display='none';document.getElementById('lf').style.display='flex'" alt="IWM">
+    <div id="lf" class="logo-fallback" style="display:none">IWM</div>
+    <div class="logo-sep"></div>
+    <div>
+      <div class="logo-text">Daily Tracker</div>
+      <div class="logo-sub">Goals &amp; Results</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="date-pill" id="hdr-date">—</div>
+    <div class="shift-dot" id="shift-dot" title="Shift active"></div>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="nav">
+  <button class="nav-tab active" onclick="switchTab('tracker')">Tracker</button>
+  <button class="nav-tab" onclick="switchTab('settings')">Settings</button>
+</div>
+
+<div class="main">
+
+  <!-- ══════ TRACKER ══════ -->
+  <div class="panel active" id="panel-tracker">
+
+    <div class="person-strip">
+      <div class="ps-lbl">Name</div>
+      <input type="text" id="t-name" placeholder="Your name…" oninput="quickSave();renderPreviews()">
+      <div class="ps-lbl">Mgmt emails</div>
+      <input type="text" id="t-email" placeholder="lead@iwmtechnology.in, hr@iwmtechnology.in" oninput="quickSave()">
+    </div>
+
+    <div class="shift-bar">
+      <div class="sb-item">
+        <div class="sb-lbl">Shift Date</div>
+        <div class="sb-val" id="sb-date">—</div>
+      </div>
+      <div class="sb-sep"></div>
+      <div class="sb-item">
+        <div class="sb-lbl">Day</div>
+        <div class="sb-val" id="sb-day">—</div>
+      </div>
+    </div>
+
+    <div class="phase-row">
+      <button class="phase-btn active" id="pbtn-goals"   onclick="setPhase('goals')">Goals — Shift Start</button>
+      <button class="phase-btn"        id="pbtn-results" onclick="setPhase('results')">Results — End of Shift</button>
+    </div>
+
+    <!-- Goals -->
+    <div id="view-goals">
+      <div class="common-bar">
+        <div class="cb-item">
+          <div class="cb-lbl">Date <span class="cb-auto">Auto</span></div>
+          <div class="cb-val" id="g-date">—</div>
+        </div>
+        <div class="cb-item">
+          <div class="cb-lbl">Day <span class="cb-auto">Auto</span></div>
+          <div class="cb-val" id="g-day">—</div>
+        </div>
+      </div>
+      <div class="slbl">Tasks planned for this shift</div>
+      <div id="goals-list"></div>
+      <button class="add-btn" onclick="addTask(false)"><span style="font-size:16px;line-height:1">+</span> Add task</button>
+      <div class="slbl">Email preview</div>
+      <div class="preview-box" id="goals-preview">(Add tasks above to preview)</div>
+      <div class="sub-bar">
+        <button class="btn-primary" onclick="submitGoals()">Send Goals Email</button>
+        <button class="btn-sec" onclick="copyP('goals-preview')">Copy</button>
+        <div class="sub-hint">Subject: IFOODGOALS - [date] · Actual time stays blank</div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="view-results" style="display:none">
+      <div class="common-bar">
+        <div class="cb-item">
+          <div class="cb-lbl">Shift Date <span class="cb-auto">Anchor</span></div>
+          <div class="cb-val" id="r-date">—</div>
+        </div>
+        <div class="cb-item">
+          <div class="cb-lbl">Shift Day</div>
+          <div class="cb-val" id="r-day">—</div>
+        </div>
+      </div>
+      <div class="slbl">Task results &nbsp;<span style="color:var(--brand);font-size:10px;font-weight:600">Pre-filled · fill Actual Time + Status</span></div>
+      <div id="results-list"></div>
+      <button class="add-btn warn-add" id="extra-btn" onclick="addTask(true)"><span style="font-size:16px;line-height:1">+</span> Add additional task</button>
+      <div class="slbl">Email preview</div>
+      <div class="preview-box" id="results-preview">(Fill actual times to preview)</div>
+      <div class="sub-bar">
+        <button class="btn-primary" onclick="submitResults()">Send Results Email</button>
+        <button class="btn-sec" onclick="copyP('results-preview')">Copy</button>
+        <div class="sub-hint">Subject: IFOODRESULTS - [shift date] · Same row updated — no duplicates</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════ SETTINGS ══════ -->
+  <div class="panel" id="panel-settings">
+
+    <div id="pin-gate">
+      <div class="pin-gate-wrap">
+        <div class="pin-title">Settings Access</div>
+        <div class="pin-sub">Enter your 4-digit PIN to continue</div>
+        <div class="pin-inputs">
+          <input type="password" maxlength="1" id="p0" oninput="pinType(0)" inputmode="numeric">
+          <input type="password" maxlength="1" id="p1" oninput="pinType(1)" inputmode="numeric">
+          <input type="password" maxlength="1" id="p2" oninput="pinType(2)" inputmode="numeric">
+          <input type="password" maxlength="1" id="p3" oninput="pinType(3)" inputmode="numeric">
+        </div>
+        <div class="pin-err" id="pin-err"></div>
+        <button class="btn-primary" onclick="checkPin()">Unlock</button>
+      </div>
+    </div>
+
+    <div id="settings-inner" style="display:none">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+        <button class="btn-sec" onclick="lockSettings()">Lock Settings</button>
+      </div>
+
+      <div class="set-sec">
+        <div class="set-title">Profile &amp; Connections <span class="saved-b" id="set-saved">Saved</span></div>
+        <div class="set-row"><label>Your name</label><input type="text" id="s-name" oninput="saveAll()"></div>
+        <div class="set-row"><label>Management emails (comma separated)</label><input type="text" id="s-mgmt" oninput="saveAll()"></div>
+        <div class="set-row"><label>Apps Script Web App URL</label><input type="text" id="s-url" placeholder="https://script.google.com/macros/s/…/exec" oninput="saveAll()"></div>
+        <div class="set-row"><label>Google Sheet ID</label><input type="text" id="s-sheet" placeholder="From your Sheet URL" oninput="saveAll()"></div>
+      </div>
+
+      <div class="set-sec">
+        <div class="set-title">Main Activity Options</div>
+        <div class="act-list" id="act-list"></div>
+        <button class="act-add" onclick="addActivity()">+ Add new activity</button>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-primary" onclick="saveActivities()">Save Activities</button>
+          <button class="btn-sec" onclick="resetActivities()">Reset to defaults</button>
+        </div>
+      </div>
+
+      <div class="set-sec">
+        <div class="set-title">Change PIN</div>
+        <div class="set-row"><label>Current PIN</label><input type="password" id="pin-old" maxlength="4" inputmode="numeric"></div>
+        <div class="set-row"><label>New PIN (4 digits)</label><input type="password" id="pin-new1" maxlength="4" inputmode="numeric"></div>
+        <div class="set-row"><label>Confirm new PIN</label><input type="password" id="pin-new2" maxlength="4" inputmode="numeric"></div>
+        <button class="btn-primary" onclick="changePin()">Update PIN</button>
+      </div>
+
+      <div class="set-sec">
+        <div class="set-title">Apps Script Code</div>
+        <div class="warn-box"><p>
+          1. script.google.com → New Project → paste the code below<br>
+          2. Replace SHEET_ID on line 3 with your actual Google Sheet ID<br>
+          3. Run ▶ → testSetup → approve Gmail + Sheets permissions<br>
+          4. Deploy → Web App → Execute as Me → Anyone → copy URL to Settings<br>
+          5. Goals inserts rows (Actual + Status blank).<br>
+          &nbsp;&nbsp;&nbsp;Results UPDATES existing goal rows matching Shift Date + Name + Priority.<br>
+          &nbsp;&nbsp;&nbsp;Additional tasks get new rows tagged "additional".
+        </p></div>
+        <div class="script-block" id="script-code"></div>
+        <button class="btn-sec" style="margin-top:10px" onclick="copyScript()">Copy Apps Script code</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="mwrap" id="m-extra">
+  <div class="modal">
+    <div class="modal-title">Any additional tasks?</div>
+    <div class="modal-body">
+      Did you pick up tasks during the shift that weren't in your goals?<br><br>
+      <strong style="color:var(--brand)">Yes — add them</strong> lets you add tasks before sending.<br>
+      <strong style="color:var(--text)">No — send now</strong> submits results immediately.
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal();scrollToExtra()">Yes — add them</button>
+      <button class="btn-sec"     onclick="closeModal();doSendResults()">No — send now</button>
+    </div>
+  </div>
+</div>
+
+<div class="tw" id="tw"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// EDITABLE CONFIG — change activities here or via Settings
+// ══════════════════════════════════════════════
+const DEFAULT_ACTIVITIES = [
+  'Team Meeting','Optimization','Reporting',
+  'Tag Implementation','Learning & Development',
+  'Process Overview','Dashboard','Planning','Other'
+];
+const STATUSES = ['Done','Ongoing','Unplanned','Postponed','Moved to next week'];
+const DEFAULT_PIN = '1234';
+
+// ══════════════════════════════════════════════
+// SHIFT DATE LOGIC
+// ══════════════════════════════════════════════
+function shiftAnchor() {
+  const n = new Date();
+  if (n.getHours() < 3) { const y = new Date(n); y.setDate(y.getDate()-1); return y; }
+  return n;
+}
+function fmt(d) {
+  return String(d.getDate()).padStart(2,'0')+'-'+
+    ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+'-'+
+    String(d.getFullYear()).slice(2);
+}
+// Subject format: "27 Mar'26"
+function fmtSubject(d) {
+  return d.getDate()+' '+
+    ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+
+    "'"+String(d.getFullYear()).slice(2);
+}
+function fmtISO(d) {
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function dayName(d) { return d.toLocaleDateString('en-US',{weekday:'long'}); }
+function fmtFull(d) { return d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'}); }
+
+const ANCHOR     = shiftAnchor();
+const ANCHOR_S   = fmt(ANCHOR);
+const ANCHOR_ISO = fmtISO(ANCHOR);
+const ANCHOR_DAY = dayName(ANCHOR);
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let tasks = [];
+let phase = 'goals';
+let _uid  = 1;
+function uid() { return _uid++; }
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Fill static date labels
+  ['sb-date','g-date','r-date'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.textContent = ANCHOR_S;
+  });
+  ['sb-day','g-day','r-day'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.textContent = ANCHOR_DAY;
+  });
+  document.getElementById('hdr-date').textContent = ANCHOR_S + ' · ' + ANCHOR_DAY;
+
+  const h = new Date().getHours();
+  const dot = document.getElementById('shift-dot');
+  if (h >= 0 && h < 3)  { dot.style.background = 'var(--warn)'; dot.title = 'Past midnight — shift continuing'; }
+  else if (h < 15)       { dot.style.background = 'var(--text-dimmer)'; dot.title = 'Pre-shift'; }
+
+  loadCfg();
+  renderActivityEditor();
+  buildScript();
+
+  const saved = localStorage.getItem('iwm_session_' + ANCHOR_ISO);
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      tasks = d.tasks || [];
+      _uid = tasks.reduce((m,t)=>Math.max(m,t.id+1), 1);
+      if (d.goalsSent) setPhase('results');
+      else setPhase('goals');
+      renderTaskList(); renderPreviews();
+      return;
+    } catch(e) {}
+  }
+  addTask(false);
+});
+
+// ══════════════════════════════════════════════
+// SETTINGS / PIN
+// ══════════════════════════════════════════════
+function getPin() { return localStorage.getItem('iwm_pin') || DEFAULT_PIN; }
+function pinType(i) {
+  const v = document.getElementById('p'+i).value;
+  if (v && i < 3) document.getElementById('p'+(i+1)).focus();
+  if (i === 3 && v) checkPin();
+}
+function checkPin() {
+  const entered = [0,1,2,3].map(i=>document.getElementById('p'+i).value).join('');
+  if (entered === getPin()) {
+    document.getElementById('pin-gate').style.display = 'none';
+    document.getElementById('settings-inner').style.display = 'block';
+    document.getElementById('pin-err').textContent = '';
+    [0,1,2,3].forEach(i=>document.getElementById('p'+i).value='');
+    syncSettingsFields();
+  } else {
+    document.getElementById('pin-err').textContent = 'Incorrect PIN.';
+    [0,1,2,3].forEach(i=>document.getElementById('p'+i).value='');
+    document.getElementById('p0').focus();
+  }
+}
+function lockSettings() {
+  document.getElementById('pin-gate').style.display = 'block';
+  document.getElementById('settings-inner').style.display = 'none';
+}
+function changePin() {
+  const old = document.getElementById('pin-old').value;
+  const n1  = document.getElementById('pin-new1').value;
+  const n2  = document.getElementById('pin-new2').value;
+  if (old !== getPin())    { toast('Current PIN incorrect.','err'); return; }
+  if (!/^\d{4}$/.test(n1)) { toast('PIN must be 4 digits.','err'); return; }
+  if (n1 !== n2)            { toast('PINs do not match.','err'); return; }
+  localStorage.setItem('iwm_pin', n1);
+  ['pin-old','pin-new1','pin-new2'].forEach(id=>document.getElementById(id).value='');
+  toast('PIN updated.');
+}
+function cfg() { return JSON.parse(localStorage.getItem('iwmCfg')||'{}'); }
+function setCfg(o) { localStorage.setItem('iwmCfg', JSON.stringify(o)); }
+function loadCfg() {
+  const c = cfg();
+  if (c.name)  document.getElementById('t-name').value  = c.name;
+  if (c.mgmt)  document.getElementById('t-email').value = c.mgmt;
+}
+function syncSettingsFields() {
+  const c = cfg();
+  if (c.name)    document.getElementById('s-name').value  = c.name;
+  if (c.mgmt)    document.getElementById('s-mgmt').value  = c.mgmt;
+  if (c.url)     document.getElementById('s-url').value   = c.url;
+  if (c.sheetId) document.getElementById('s-sheet').value = c.sheetId;
+}
+function quickSave() {
+  const c = cfg();
+  c.name = document.getElementById('t-name').value.trim();
+  c.mgmt = document.getElementById('t-email').value.trim();
+  setCfg(c);
+}
+function saveAll() {
+  const c = {
+    name: document.getElementById('s-name').value.trim(),
+    mgmt: document.getElementById('s-mgmt').value.trim(),
+    url:  document.getElementById('s-url').value.trim(),
+    sheetId: document.getElementById('s-sheet').value.trim(),
+  };
+  setCfg(c);
+  document.getElementById('t-name').value  = c.name;
+  document.getElementById('t-email').value = c.mgmt;
+  const b = document.getElementById('set-saved');
+  b.classList.add('show'); setTimeout(()=>b.classList.remove('show'),1800);
+}
+function getName()  { return document.getElementById('t-name').value.trim() || 'Employee'; }
+function getEmail() { return document.getElementById('t-email').value.trim(); }
+
+// ══════════════════════════════════════════════
+// ACTIVITY EDITOR
+// ══════════════════════════════════════════════
+function getActivities() {
+  const s = localStorage.getItem('iwm_activities');
+  return s ? JSON.parse(s) : [...DEFAULT_ACTIVITIES];
+}
+function renderActivityEditor() {
+  const acts = getActivities();
+  const el = document.getElementById('act-list');
+  el.innerHTML = '';
+  acts.forEach((a,i) => {
+    const row = document.createElement('div');
+    row.className = 'act-row';
+    row.innerHTML = `<input type="text" value="${escAttr(a)}" placeholder="Activity name">
+      <button class="act-del" onclick="deleteActivity(${i})">×</button>`;
+    el.appendChild(row);
+  });
+}
+function addActivity() {
+  const acts = getActivities(); acts.push('New Activity');
+  localStorage.setItem('iwm_activities', JSON.stringify(acts));
+  renderActivityEditor();
+  setTimeout(()=>{
+    const inputs = document.querySelectorAll('.act-row input');
+    if (inputs.length) inputs[inputs.length-1].focus();
+  },50);
+}
+function deleteActivity(i) {
+  const acts = getActivities(); acts.splice(i,1);
+  localStorage.setItem('iwm_activities', JSON.stringify(acts));
+  renderActivityEditor();
+}
+function saveActivities() {
+  const inputs = document.querySelectorAll('.act-row input');
+  const acts = Array.from(inputs).map(inp=>inp.value.trim()).filter(Boolean);
+  if (!acts.length) { toast('Add at least one activity.','err'); return; }
+  localStorage.setItem('iwm_activities', JSON.stringify(acts));
+  renderActivityEditor(); renderTaskList();
+  toast('Activities saved!');
+}
+function resetActivities() {
+  localStorage.removeItem('iwm_activities');
+  renderActivityEditor(); renderTaskList();
+  toast('Reset to defaults.');
+}
+
+// ══════════════════════════════════════════════
+// TABS / PHASE
+// ══════════════════════════════════════════════
+function switchTab(t) {
+  ['tracker','settings'].forEach((n,i)=>{
+    document.querySelectorAll('.nav-tab')[i].classList.toggle('active', n===t);
+    document.getElementById('panel-'+n).classList.toggle('active', n===t);
+  });
+  if (t==='settings') { lockSettings(); document.getElementById('p0').focus(); renderActivityEditor(); }
+}
+function setPhase(p) {
+  phase = p;
+  document.getElementById('pbtn-goals').classList.toggle('active',   p==='goals');
+  document.getElementById('pbtn-results').classList.toggle('active', p==='results');
+  document.getElementById('view-goals').style.display   = p==='goals'   ? '' : 'none';
+  document.getElementById('view-results').style.display = p==='results' ? '' : 'none';
+  renderTaskList(); renderPreviews();
+}
+
+// ══════════════════════════════════════════════
+// TASKS
+// ══════════════════════════════════════════════
+function addTask(isExtra) {
+  tasks.push({ id:uid(), main:'', sub:'', expected:'', actual:'', status:'Done', isExtra });
+  saveSession(); renderTaskList(); renderPreviews();
+  if (isExtra) setTimeout(()=>{
+    const cs = document.querySelectorAll('#results-list .task-card');
+    if (cs.length) cs[cs.length-1].scrollIntoView({behavior:'smooth',block:'start'});
+  },80);
+}
+function removeTask(id) {
+  tasks = tasks.filter(t=>t.id!==id);
+  saveSession(); renderTaskList(); renderPreviews();
+}
+function updateTask(id,f,v) {
+  const t = tasks.find(t=>t.id===id);
+  if (t) { t[f]=v; saveSession(); renderPreviews(); }
+}
+function fmtTime(inp) {
+  let v = inp.value.replace(/[^0-9]/g,'');
+  if (v.length>=3) v=v.slice(0,2)+':'+v.slice(2,4);
+  inp.value=v;
+}
+function saveSession(goalsSent) {
+  const s = JSON.parse(localStorage.getItem('iwm_session_'+ANCHOR_ISO)||'{}');
+  s.tasks = tasks;
+  if (goalsSent !== undefined) s.goalsSent = goalsSent;
+  localStorage.setItem('iwm_session_'+ANCHOR_ISO, JSON.stringify(s));
+}
+
+// ══════════════════════════════════════════════
+// RENDER TASKS
+// ══════════════════════════════════════════════
+function renderTaskList() {
+  if (phase==='goals') {
+    const el = document.getElementById('goals-list'); el.innerHTML='';
+    tasks.filter(t=>!t.isExtra).forEach((t,i)=>el.appendChild(makeCard(t,i,false)));
+  } else {
+    const el = document.getElementById('results-list'); el.innerHTML='';
+    tasks.forEach((t,i)=>el.appendChild(makeCard(t,i,true)));
+  }
+}
+
+function makeCard(t, i, isRes) {
+  const acts = getActivities();
+  const p    = i + 1;
+  const d    = document.createElement('div');
+  d.className = 'task-card' + (t.isExtra?' extra':'');
+  d.innerHTML = `
+    <div class="task-num">${p}</div>
+    ${(tasks.length>1||t.isExtra)?`<button class="xbtn" onclick="removeTask(${t.id})">×</button>`:''}
+    <div class="task-body">
+      ${t.isExtra?'<div class="extra-badge">Additional task</div>':''}
+      <div class="g2">
+        <div class="fg"><div class="fl">Main Activity <span class="req">*</span></div>
+          <select onchange="updateTask(${t.id},'main',this.value)">
+            <option value="">— Select —</option>
+            ${acts.map(a=>`<option value="${a}"${t.main===a?' selected':''}>${a}</option>`).join('')}
+          </select></div>
+        <div class="fg"><div class="fl">Sub Activity</div>
+          <input type="text" placeholder="Describe sub-task…" value="${escAttr(t.sub)}"
+            oninput="updateTask(${t.id},'sub',this.value)"></div>
+      </div>
+      ${isRes?`
+      <div class="g3">
+        <div class="fg"><div class="fl">Expected (HH:MM)</div>
+          <input type="text" placeholder="01:30" maxlength="5" value="${escAttr(t.expected)}"
+            style="${!t.isExtra?'opacity:.5':''}"
+            oninput="fmtTime(this);updateTask(${t.id},'expected',this.value)"></div>
+        <div class="fg"><div class="fl">Actual Time (HH:MM) <span class="req">*</span></div>
+          <input type="text" placeholder="01:45" maxlength="5" id="act-${t.id}"
+            value="${escAttr(t.actual)}"
+            oninput="fmtTime(this);updateTask(${t.id},'actual',this.value)"></div>
+        <div class="fg"><div class="fl">Status <span class="req">*</span></div>
+          <select onchange="updateTask(${t.id},'status',this.value)">
+            ${STATUSES.map(s=>`<option value="${s}"${t.status===s?' selected':''}>${s}</option>`).join('')}
+          </select></div>
+      </div>` : `
+      <div class="g2">
+        <div class="fg"><div class="fl">Expected Time (HH:MM)</div>
+          <input type="text" placeholder="01:30" maxlength="5" value="${escAttr(t.expected)}"
+            oninput="fmtTime(this);updateTask(${t.id},'expected',this.value)"></div>
+        <div class="fg"><div class="fl">Actual Time</div>
+          <input type="text" placeholder="— fill at EOD —" disabled class="locked"></div>
+      </div>`}
+    </div>`;
+  return d;
+}
+
+// ══════════════════════════════════════════════
+// EMAIL TABLE BUILDER — fixed-width columns, correct order
+// Columns: Priority | Main Activity | Sub Activity | Expected Time | Actual Time | Status
+// (Date & Day shown in header text above the table, not repeated per row)
+// ══════════════════════════════════════════════
+function buildEmailTable(tasklist, type) {
+  const isResults = type === 'results';
+  const hBg  = '#00BCD4';
+  const hTxt = '#FFFFFF';
+  const altBg = '#F0FAFD';
+
+  // Fixed column widths (px) — keeps alignment locked regardless of content length
+  const colDefs = isResults
+    ? [
+        { label:'Priority',      w:60  },
+        { label:'Main Activity', w:160 },
+        { label:'Sub Activity',  w:200 },
+        { label:'Expected Time', w:110 },
+        { label:'Actual Time',   w:100 },
+        { label:'Status',        w:120 }
+      ]
+    : [
+        { label:'Priority',      w:60  },
+        { label:'Main Activity', w:160 },
+        { label:'Sub Activity',  w:220 },
+        { label:'Expected Time', w:110 }
+      ];
+
+  const thStyle = (w) =>
+    `background:${hBg};color:${hTxt};font-family:Arial,sans-serif;font-size:12px;`+
+    `font-weight:700;padding:8px 10px;border:1px solid #009DB5;text-align:left;`+
+    `white-space:nowrap;width:${w}px;min-width:${w}px;`;
+
+  const tdStyle = (bg, bold) =>
+    `background:${bg};font-family:Arial,sans-serif;font-size:12px;`+
+    `padding:7px 10px;border:1px solid #D6EFF5;color:#1A2533;vertical-align:middle;`+
+    (bold ? 'font-weight:600;' : '');
+
+  const thead = colDefs.map(c => `<th style="${thStyle(c.w)}">${c.label}</th>`).join('');
+
+  let tbody = '';
+  tasklist.forEach((t, i) => {
+    const bg   = i % 2 === 0 ? '#FFFFFF' : altBg;
+    const prio = i + 1;
+    if (isResults) {
+      tbody += `<tr>
+        <td style="${tdStyle(bg,true)}">${prio}</td>
+        <td style="${tdStyle(bg,true)}">${esc(t.main)||'—'}</td>
+        <td style="${tdStyle(bg,false)}">${esc(t.sub)||'—'}</td>
+        <td style="${tdStyle(bg,false)}">${t.expected||'—'}</td>
+        <td style="${tdStyle(bg,false)}">${t.actual||'—'}</td>
+        <td style="${tdStyle(bg,false)}">${t.status||'—'}</td>
+      </tr>`;
+    } else {
+      tbody += `<tr>
+        <td style="${tdStyle(bg,true)}">${prio}</td>
+        <td style="${tdStyle(bg,true)}">${esc(t.main)||'—'}</td>
+        <td style="${tdStyle(bg,false)}">${esc(t.sub)||'—'}</td>
+        <td style="${tdStyle(bg,false)}">${t.expected||'—'}</td>
+      </tr>`;
+    }
+  });
+
+  return `<table style="border-collapse:collapse;table-layout:fixed;font-family:Arial,sans-serif;">
+    <colgroup>${colDefs.map(c=>`<col style="width:${c.w}px">`).join('')}</colgroup>
+    <thead><tr>${thead}</tr></thead>
+    <tbody>${tbody}</tbody>
+  </table>`;
+}
+
+function buildEmailBody(type, taskList) {
+  const isResults = type === 'results';
+  const title = isResults ? 'DAILY RESULTS — END OF SHIFT' : 'DAILY GOALS — SHIFT START';
+  const table = buildEmailTable(taskList, type);
+  const totE  = calcTotal(taskList.map(t=>t.expected));
+  const totA  = isResults ? calcTotal(taskList.map(t=>t.actual)) : null;
+  const summary = isResults
+    ? `<p style="font-family:Arial,sans-serif;font-size:12px;color:#1A2533;margin:12px 0 0;padding-top:8px;border-top:2px solid #00BCD4;">
+        <strong>Total Expected:</strong> ${totE} &nbsp;→&nbsp; <strong>Total Actual:</strong> ${totA}
+       </p>`
+    : `<p style="font-family:Arial,sans-serif;font-size:12px;color:#1A2533;margin:12px 0 0;padding-top:8px;border-top:2px solid #00BCD4;">
+        <strong>Total Expected Time:</strong> ${totE}
+       </p>`;
+
+  return `<div style="font-family:Arial,sans-serif;max-width:800px;padding:0;">
+    <p style="font-size:13px;color:#1A2533;margin:0 0 3px;"><strong>From :</strong> ${getName()}</p>
+    <p style="font-size:13px;color:#1A2533;margin:0 0 3px;"><strong>Date :</strong> ${fmtFull(ANCHOR)}</p>
+    ${isResults?`<p style="font-size:13px;color:#1A2533;margin:0 0 12px;"><strong>Sent :</strong> ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})}</p>`:`<p style="margin:0 0 12px;"></p>`}
+    <h3 style="font-size:13px;font-weight:700;color:#007A8A;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;border-left:4px solid #00BCD4;padding-left:10px;">${title}</h3>
+    ${table}
+    ${summary}
+  </div>`;
+}
+
+// Plain-text preview (shown in preview box in UI)
+function buildPreviewText(type, taskList) {
+  const isResults = type === 'results';
+  const subj = isResults ? `IFOODRESULTS - ${fmtSubject(ANCHOR)}` : `IFOODGOALS - ${fmtSubject(ANCHOR)}`;
+  let lines = [`Subject: ${subj}`, `From   : ${getName()}`, `Date   : ${fmtFull(ANCHOR)}`, ''];
+  const header = isResults
+    ? 'Priority | Main Activity           | Sub Activity                  | Expected | Actual | Status'
+    : 'Priority | Main Activity           | Sub Activity                  | Expected';
+  lines.push(header);
+  lines.push('─'.repeat(header.length));
+  taskList.forEach((t,i) => {
+    const p = String(i+1).padEnd(8);
+    const m = (t.main||'—').padEnd(24);
+    const s = (t.sub||'—').padEnd(30);
+    if (isResults) {
+      lines.push(`${p} ${m} ${s} ${(t.expected||'—').padEnd(9)} ${(t.actual||'—').padEnd(7)} ${t.status||'—'}`);
+    } else {
+      lines.push(`${p} ${m} ${s} ${t.expected||'—'}`);
+    }
+  });
+  lines.push('─'.repeat(header.length));
+  if (isResults) {
+    lines.push(`Total Expected: ${calcTotal(taskList.map(t=>t.expected))}  →  Total Actual: ${calcTotal(taskList.map(t=>t.actual))}`);
+  } else {
+    lines.push(`Total Expected: ${calcTotal(taskList.map(t=>t.expected))}`);
+  }
+  return lines.join('\n');
+}
+
+// ══════════════════════════════════════════════
+// PREVIEWS
+// ══════════════════════════════════════════════
+function renderPreviews() {
+  const gFilled = tasks.filter(t=>!t.isExtra && t.main);
+  const rFilled = tasks.filter(t=>t.main);
+  document.getElementById('goals-preview').textContent =
+    gFilled.length ? buildPreviewText('goals', gFilled) : '(Add tasks above to preview)';
+  document.getElementById('results-preview').textContent =
+    rFilled.length ? buildPreviewText('results', rFilled) : '(Pre-filled from goals)';
+}
+
+function calcTotal(a) {
+  let m=0; a.forEach(t=>{if(t)m+=toMins(t);});
+  return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+}
+function toMins(t) {
+  if (!t||!t.includes(':')) return 0;
+  const [h,m]=t.split(':').map(Number); return (h||0)*60+(m||0);
+}
+
+// ══════════════════════════════════════════════
+// SUBMIT GOALS
+// ══════════════════════════════════════════════
+function submitGoals() {
+  if (!getEmail()) { toast('Enter management email(s).','err'); return; }
+  const f = tasks.filter(t=>!t.isExtra && t.main);
+  if (!f.length)   { toast('Add at least one task.','err'); return; }
+
+  // Assign sequential priorities before sending
+  f.forEach((t,i)=>{ t.priority = i+1; });
+
+  const subject  = `IFOODGOALS - ${fmtSubject(ANCHOR)}`;
+  const htmlBody = buildEmailBody('goals', f);
+  const textBody = buildPreviewText('goals', f);
+
+  call({
+    type:'goals', to:getEmail(), subject,
+    htmlBody, body:textBody,
+    name:getName(), date:ANCHOR_ISO, day:ANCHOR_DAY,
+    sheetId:cfg().sheetId||'',
+    tasks: f.map((t,i)=>({ main:t.main, sub:t.sub, priority:i+1, expected:t.expected, actual:'', status:'', notes:'' }))
+  }, ()=>{
+    saveSession(true);
+    toast('Goals email sent! Rows saved to sheet.');
+    setTimeout(()=>setPhase('results'), 1000);
+  });
+}
+
+// ══════════════════════════════════════════════
+// SUBMIT RESULTS
+// ══════════════════════════════════════════════
+function submitResults() {
+  if (!getEmail()) { toast('Enter management email(s).','err'); return; }
+  const f = tasks.filter(t=>t.main);
+  if (!f.length)   { toast('No tasks found.','err'); return; }
+  const miss = f.filter(t=>!t.actual||!t.actual.includes(':'));
+  if (miss.length) {
+    toast(`Actual Time missing for ${miss.length} task(s).`,'err');
+    miss.forEach(t=>{
+      const e = document.getElementById('act-'+t.id);
+      if (e) { e.style.borderColor='var(--error)'; setTimeout(()=>e.style.borderColor='',3000); }
+    });
+    return;
+  }
+  document.getElementById('m-extra').classList.add('open');
+}
+
+function doSendResults() {
+  const f = tasks.filter(t=>t.main);
+  f.forEach((t,i)=>{ t.priority = i+1; });
+
+  const subject  = `IFOODRESULTS - ${fmtSubject(ANCHOR)}`;
+  const htmlBody = buildEmailBody('results', f);
+  const textBody = buildPreviewText('results', f);
+
+  call({
+    type:'results', to:getEmail(), subject,
+    htmlBody, body:textBody,
+    name:getName(), date:ANCHOR_ISO, day:ANCHOR_DAY,
+    sheetId:cfg().sheetId||'',
+    tasks: f.map((t,i)=>({ main:t.main, sub:t.sub, priority:i+1, expected:t.expected, actual:t.actual, status:t.status, notes:'', isExtra:!!t.isExtra }))
+  }, ()=>{ toast('Results email sent! Sheet updated for '+ANCHOR_S+'.'); });
+}
+
+// ══════════════════════════════════════════════
+// APPS SCRIPT CALL
+// ══════════════════════════════════════════════
+function call(payload, onOk) {
+  const url = cfg().url||'';
+  if (!url) {
+    // Fallback: open Gmail with plain text
+    window.open(`mailto:${encodeURIComponent(payload.to)}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`,'_blank');
+    toast('No Script URL — Gmail fallback opened. Add URL in Settings.','wrn');
+    return;
+  }
+  toast('Sending…');
+  fetch(url, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'data='+encodeURIComponent(JSON.stringify(payload))
+  }).then(()=>{ onOk&&onOk(); })
+    .catch(()=>{
+      toast('Network error — Gmail fallback.','wrn');
+      window.open(`mailto:${encodeURIComponent(payload.to)}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`,'_blank');
+    });
+}
+
+// ══════════════════════════════════════════════
+// MODAL / TOAST / HELPERS
+// ══════════════════════════════════════════════
+function closeModal() { document.getElementById('m-extra').classList.remove('open'); }
+function scrollToExtra() {
+  document.getElementById('extra-btn').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function toast(msg, type='ok') {
+  const e = document.createElement('div');
+  e.className = 'toast'+(type==='err'?' err':type==='wrn'?' wrn':'');
+  e.textContent = msg;
+  document.getElementById('tw').appendChild(e);
+  setTimeout(()=>e.remove(), type==='wrn'?6000:4000);
+}
+function esc(s)      { return String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s)  { return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function copyP(id)   { navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>toast('Copied!')); }
+function copyScript(){ navigator.clipboard.writeText(document.getElementById('script-code').textContent).then(()=>toast('Apps Script copied!')); }
+
+// ══════════════════════════════════════════════
+// APPS SCRIPT TEMPLATE
+// ══════════════════════════════════════════════
+function buildScript() {
+  document.getElementById('script-code').textContent =
+`// ═══════════════════════════════════════════════════════════
+// iWM Daily Tracker — Apps Script v6
+// ONE tab "Daily Log". Goals insert rows, Results UPDATE same
+// rows (match: date + name + priority). No duplicates.
+// v6 FIX: Date column forced to TEXT so Sheets never converts
+//         it to a Date object — lookup key always matches.
+// ═══════════════════════════════════════════════════════════
+
+var SHEET_ID = 'PASTE_YOUR_GOOGLE_SHEET_ID_HERE';
+var TAB      = 'Daily Log';
+var HDRS     = ['Date','Day','Employee Name','Main Activity','Sub Activity',
+                'Priority','Expected Time','Actual Time','Status','Type','Submitted At'];
+var C = {DATE:0,DAY:1,NAME:2,MAIN:3,SUB:4,PRIO:5,EXP:6,ACT:7,STATUS:8,TYPE:9,STAMP:10};
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({status:'ready'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var raw = (e.parameter && e.parameter.data)
+      ? e.parameter.data
+      : (e.postData ? e.postData.contents : '');
+    if (!raw) throw new Error('Empty payload');
+    var d = JSON.parse(raw);
+    Logger.log('type='+d.type+' name='+d.name+' date='+d.date+' tasks='+(d.tasks?d.tasks.length:0));
+    if (d.sheetId && d.sheetId.length > 5) SHEET_ID = d.sheetId;
+    sendEmail(d);
+    if (d.type === 'goals')   insertGoals(d);
+    if (d.type === 'results') updateResults(d);
+    return ContentService.createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    Logger.log('ERROR: ' + err.message);
+    return ContentService.createTextOutput(JSON.stringify({status:'error',msg:err.message}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ── Email with HTML table ────────────────────────────────────
+function sendEmail(d) {
+  var to = d.to.split(',').map(function(r){return r.trim();}).filter(Boolean);
+  to.forEach(function(r) {
+    GmailApp.sendEmail(r, d.subject, d.body || '', {
+      name: (d.name || 'iWM Team') + ' via iWM Tracker',
+      htmlBody: d.htmlBody || d.body || ''
+    });
+  });
+  Logger.log('Email sent to: ' + to.join(', '));
+}
+
+// ── Goals: insert rows — date stored as TEXT string ──────────
+function insertGoals(d) {
+  var sheet    = getSheet();
+  var stamp    = ist();
+  var startRow = sheet.getLastRow() + 1;
+  var rows = (d.tasks || []).map(function(t) {
+    return [
+      d.date,                    // ISO text e.g. "2026-03-27"
+      d.day,
+      d.name,
+      t.main    || '',
+      t.sub     || '',
+      Number(t.priority) || 0,
+      t.expected || '',
+      '',                        // Actual Time — blank
+      '',                        // Status — blank
+      'goals',
+      stamp
+    ];
+  });
+  if (rows.length > 0) {
+    // CRITICAL: force Date column to plain @STRING@ BEFORE writing
+    sheet.getRange(startRow, C.DATE+1, rows.length, 1).setNumberFormat('@STRING@');
+    sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows);
+    Logger.log('Goals: inserted ' + rows.length + ' rows at row ' + startRow);
+  }
+}
+
+// ── Results: UPDATE existing goal rows ───────────────────────
+function updateResults(d) {
+  var sheet   = getSheet();
+  var allData = sheet.getDataRange().getValues();
+  var stamp   = ist();
+
+  // Build lookup index: "date|name|priority" → 1-based row number
+  var idx = {};
+  for (var i = 1; i < allData.length; i++) {
+    var row     = allData[i];
+    var rowType = String(row[C.TYPE]).toLowerCase().trim();
+    if (rowType === 'goals' || rowType === 'complete') {
+      var cellDate = row[C.DATE];
+      // Handle both text and Date-object returns from Sheets
+      var dateStr = (cellDate instanceof Date)
+        ? Utilities.formatDate(cellDate, 'Asia/Kolkata', 'yyyy-MM-dd')
+        : String(cellDate).trim();
+      var k = dateStr + '|' + String(row[C.NAME]).trim() + '|' + Number(row[C.PRIO]);
+      idx[k] = i + 1;
+    }
+  }
+  Logger.log('Index: ' + Object.keys(idx).length + ' goal rows');
+
+  var extras = [];
+  (d.tasks || []).forEach(function(t) {
+    var k = String(d.date).trim() + '|' + String(d.name).trim() + '|' + Number(t.priority);
+    Logger.log('Key: ' + k + ' → ' + (idx[k] ? 'FOUND row '+idx[k] : 'NOT FOUND'));
+    if (idx[k]) {
+      var r = idx[k];
+      sheet.getRange(r, C.ACT+1   ).setValue(t.actual  || '');
+      sheet.getRange(r, C.STATUS+1).setValue(t.status  || '');
+      sheet.getRange(r, C.TYPE+1  ).setValue('complete');
+      sheet.getRange(r, C.STAMP+1 ).setValue(stamp);
+    } else {
+      var startRow = sheet.getLastRow() + 1;
+      sheet.getRange(startRow, C.DATE+1, 1, 1).setNumberFormat('@STRING@');
+      extras.push([d.date, d.day, d.name, t.main||'', t.sub||'',
+                   Number(t.priority)||0, t.expected||'', t.actual||'',
+                   t.status||'', 'additional', stamp]);
+    }
+  });
+  if (extras.length > 0) {
+    var startRow = sheet.getLastRow() + 1;
+    sheet.getRange(startRow, C.DATE+1, extras.length, 1).setNumberFormat('@STRING@');
+    sheet.getRange(startRow, 1, extras.length, extras[0].length).setValues(extras);
+    Logger.log('Inserted ' + extras.length + ' additional row(s)');
+  }
+}
+
+function getSheet() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sh = ss.getSheetByName(TAB);
+  if (!sh) {
+    sh = ss.insertSheet(TAB);
+    var hr = sh.getRange(1, 1, 1, HDRS.length);
+    hr.setValues([HDRS]);
+    hr.setBackground('#00BCD4').setFontColor('#FFFFFF').setFontWeight('bold');
+    sh.setFrozenRows(1);
+    [100,90,160,160,200,70,110,110,130,90,130].forEach(function(w,i){
+      sh.setColumnWidth(i+1, w);
+    });
+    // Force Date column to stay as plain text — prevents Date-object mismatch on read
+    sh.getRange(2, C.DATE+1, 5000, 1).setNumberFormat('@STRING@');
+    // Priority as plain integer
+    sh.getRange(2, C.PRIO+1, 5000, 1).setNumberFormat('0');
+    Logger.log('Created sheet: ' + TAB);
+  }
+  return sh;
+}
+
+function ist() {
+  return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MMM-yy HH:mm');
+}
+
+function testSetup() {
+  Logger.log('User: ' + Session.getActiveUser().getEmail());
+  Logger.log('Sheet: ' + SpreadsheetApp.openById(SHEET_ID).getName());
+  Logger.log('OK');
+}`;
+}
+</script>
+</body>
+</html>
